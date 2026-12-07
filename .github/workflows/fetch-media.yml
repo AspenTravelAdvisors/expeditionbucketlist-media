@@ -1,0 +1,25 @@
+name: fetch-media
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/fetch-media.yml'
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify reel
+        run: |
+          mkdir -p media
+          curl -fL --retry 3 -o media/post4_final.mp4 https://pomf2.lain.la/f/tb38ajmu.mp4
+          echo "3f8a717582dc8a97cf3faa98f1e7373838f536fd9d9913f2220280979b3e0bc8  media/post4_final.mp4" | sha256sum -c -
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add media/post4_final.mp4
+          git commit -m "Add post4 reel" || echo nothing to commit
+          git push
