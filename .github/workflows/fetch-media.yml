@@ -27,23 +27,27 @@ jobs:
           get post5-slide3.png https://iili.io/oxlqvln.png
           get post5-slide4.png https://iili.io/oxlqUHG.png
           get post5-slide5.png https://iili.io/oxlqrN4.png
-      - name: Decode staged base64 media (batch 2, Dec 7 2026)
+      - name: Decode staged base64 media
         run: |
           set -e
           if [ -d staging ]; then
-            if [ -f staging/slides.tar.b64 ]; then base64 -d staging/slides.tar.b64 | tar x; fi
             for name in $(ls staging | grep '\.b64\.part[0-9][0-9]$' | sed 's/\.b64\.part[0-9][0-9]$//' | sort -u); do
-              cat staging/$name.b64.part* | base64 -d > media/$name
+              cat $(ls staging/$name.b64.part* | sort) | base64 -d > /tmp/decoded
+              case "$name" in
+                *.tgz|*.tar.gz) tar xzf /tmp/decoded ;;
+                *.tar) tar xf /tmp/decoded ;;
+                *) mv /tmp/decoded "media/$name" ;;
+              esac
             done
-            echo "c83ad16da0d20d6b0fdc10854bc72260574a11cf28d55738ea6fc47b955bfe34  media/post9_tcs_deserts.mp4" | sha256sum -c
-            echo "f24c9d10ad7609a1eb1599f1c3a4ed428d11c6609435a6642ffb59de13414c8e  media/post7_remotelands_alumni.mp4" | sha256sum -c
+            [ -f media/post9_tcs_deserts.mp4 ] && echo "c83ad16da0d20d6b0fdc10854bc72260574a11cf28d55738ea6fc47b955bfe34  media/post9_tcs_deserts.mp4" | sha256sum -c
+            [ -f media/post7_remotelands_alumni.mp4 ] && echo "f24c9d10ad7609a1eb1599f1c3a4ed428d11c6609435a6642ffb59de13414c8e  media/post7_remotelands_alumni.mp4" | sha256sum -c
             git rm -r -q staging
           fi
-          ls -l media
+          find media -type f -exec ls -l {} \;
       - name: Commit
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add -A media staging || git add -A media
-          git commit -m "Add batch 2 media (posts 6-10)" || echo nothing to commit
+          git add -A media
+          git commit -m "Add staged media" || echo nothing to commit
           git push
