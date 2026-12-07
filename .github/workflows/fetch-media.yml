@@ -11,15 +11,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download and verify reel
+      - name: Download images
         run: |
           mkdir -p media
-          curl -fL --retry 3 -o media/post4_final.mp4 https://pomf2.lain.la/f/tb38ajmu.mp4
-          echo "3f8a717582dc8a97cf3faa98f1e7373838f536fd9d9913f2220280979b3e0bc8  media/post4_final.mp4" | sha256sum -c -
+          get() { curl -fL --retry 3 -o "media/$1" "$2"; }
+          get post1.jpg https://iili.io/oxlq1KF.jpg
+          get post2.jpg https://iili.io/oxlqGSa.jpg
+          get post3-slide1.png https://iili.io/oxlqVHJ.png
+          get post3-slide2.png https://iili.io/oxlqWAv.png
+          get post3-slide3.png https://iili.io/oxlqXNR.png
+          get post3-slide4.png https://iili.io/oxlqhtp.png
+          get post3-slide5.png https://iili.io/oxlqNVI.png
+          get post5-slide1.png https://iili.io/oxlqOPt.png
+          get post5-slide2.png https://iili.io/oxlqkKX.png
+          get post5-slide3.png https://iili.io/oxlqvln.png
+          get post5-slide4.png https://iili.io/oxlqUHG.png
+          get post5-slide5.png https://iili.io/oxlqrN4.png
+          ls -l media
       - name: Commit
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add media/post4_final.mp4
-          git commit -m "Add post4 reel" || echo nothing to commit
+          git add media
+          git commit -m "Add post images" || echo nothing to commit
           git push
