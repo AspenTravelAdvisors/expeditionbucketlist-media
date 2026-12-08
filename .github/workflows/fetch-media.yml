@@ -51,3 +51,4 @@ jobs:
           git add -A media
           git commit -m "Add staged media" || echo nothing to commit
           git push
+# run: 2026-12-08 stories
