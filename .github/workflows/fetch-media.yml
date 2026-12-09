@@ -52,3 +52,4 @@ jobs:
           git commit -m "Add staged media" || echo nothing to commit
           git push
 # run: 2026-12-08 stories
+# run: 2026-12-09 post11 maldives advisory
