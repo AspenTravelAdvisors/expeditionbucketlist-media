@@ -11,22 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download images (only if missing)
-        run: |
-          mkdir -p media
-          get() { [ -f "media/$1" ] || curl -fL --retry 3 -o "media/$1" "$2"; }
-          get post1.jpg https://iili.io/oxlq1KF.jpg
-          get post2.jpg https://iili.io/oxlqGSa.jpg
-          get post3-slide1.png https://iili.io/oxlqVHJ.png
-          get post3-slide2.png https://iili.io/oxlqWAv.png
-          get post3-slide3.png https://iili.io/oxlqXNR.png
-          get post3-slide4.png https://iili.io/oxlqhtp.png
-          get post3-slide5.png https://iili.io/oxlqNVI.png
-          get post5-slide1.png https://iili.io/oxlqOPt.png
-          get post5-slide2.png https://iili.io/oxlqkKX.png
-          get post5-slide3.png https://iili.io/oxlqvln.png
-          get post5-slide4.png https://iili.io/oxlqUHG.png
-          get post5-slide5.png https://iili.io/oxlqrN4.png
       - name: Decode staged base64 media
         run: |
           set -e
@@ -39,8 +23,6 @@ jobs:
                 *) mv /tmp/decoded "media/$name" ;;
               esac
             done
-            [ -f media/post9_tcs_deserts.mp4 ] && echo "c83ad16da0d20d6b0fdc10854bc72260574a11cf28d55738ea6fc47b955bfe34  media/post9_tcs_deserts.mp4" | sha256sum -c
-            [ -f media/post7_remotelands_alumni.mp4 ] && echo "f24c9d10ad7609a1eb1599f1c3a4ed428d11c6609435a6642ffb59de13414c8e  media/post7_remotelands_alumni.mp4" | sha256sum -c
             git rm -r -q staging
           fi
           find media -type f -exec ls -l {} \;
@@ -51,19 +33,6 @@ jobs:
           git add -A media
           git commit -m "Add staged media" || echo nothing to commit
           git push
-# run: 2026-12-08 stories
-# run: 2026-12-09 post11 maldives advisory
-# run: 2026-12-09 post6 slide1 v2
-# run: 2026-12-09 post11b 9x16
-# run: 2026-12-10 post12 maldives update
-# run: 2026-12-10 post13 four seasons yachts
-# run: 2026-12-11 post14 maldives final
-# run: 2026-12-11 post15 seabourn antarctica
-# run: 2026-12-12 post16 tswalu safari
-# run: 2026-12-13 post17 safrans du monde jet report
-
-# run: 2026-12-18 ata-circuit launch batch 1 (@aspen_travel_advisors)
-# trigger dec22 tcs_atw 2026-12-19
-# run: 2026-12-19 ata-circuit launch batch 1 -> 4x5 1080x1350 + Dec 22 photo swap
 # run: 2026-12-19 post27 four seasons jet guide reel
 # run: 2026-12-19 post27 four seasons jet guide reel v2
+# run: 2026-12-19 post27 four seasons jet guide reel v2 clean (no minterpolate, overlays single pass)
