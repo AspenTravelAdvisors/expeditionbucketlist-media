@@ -1,2 +1,45 @@
-[object Object]
+name: fetch-media
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/fetch-media.yml'
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode staged base64 media
+        run: |
+          set -e
+          if [ -d staging ]; then
+            for name in $(ls staging | grep '\.b64\.part[0-9][0-9]$' | sed 's/\.b64\.part[0-9][0-9]$//' | sort -u); do
+              cat $(ls staging/$name.b64.part* | sort) | base64 -d > /tmp/decoded
+              case "$name" in
+                *.tgz|*.tar.gz) tar xzf /tmp/decoded ;;
+                *.tar) tar xf /tmp/decoded ;;
+                *) mv /tmp/decoded "media/$name" ;;
+              esac
+            done
+            git rm -r -q staging
+          fi
+          find media -type f -exec ls -l {} \;
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A media
+          git commit -m "Add staged media" || echo nothing to commit
+          git push
+# run: 2026-12-19 post27 four seasons jet guide reel
+# run: 2026-12-19 post27 four seasons jet guide reel v2
+# run: 2026-12-19 post27 four seasons jet guide reel v2 clean (no minterpolate, overlays single pass)
+# run: 2026-12-21 dec23 ponant charcot day on board reel
+# run: 2026-12-21 dec23 ponant charcot day on board reel (tar paths under media/)
+# run: 2026-12-22 dec24 rcyc luminara walkthrough
+# run: 2026-12-24 dec25 ak private jet routemap reel v2 (safe zone fix)
+# run: 2026-12-24 dec26 four seasons private jet before-you-book reel
+# run: 2026-12-25 dec27 lindblad polar ships + dec28 aman jet grandest tour
 # run: 2026-12-26 dec29 rcyc luminara suite tiers
